@@ -60,7 +60,9 @@ const speechOf = (): Speech => ({
   languages: [
     {
       id: 'french',
+      locale: 'fr',
       name: 'Français',
+      voice: 'estelle',
       greeting: 'Bonjour, ici {voice}.',
       enabled: 'La voix est activée.',
       megabytes: 6,
@@ -72,7 +74,9 @@ const speechOf = (): Speech => ({
     },
     {
       id: 'german',
+      locale: 'de',
       name: 'Deutsch',
+      voice: null,
       greeting: 'Hallo, hier spricht {voice}.',
       enabled: 'Die Stimme ist an.',
       megabytes: 225,
@@ -92,6 +96,8 @@ function world(on: On, locale: string) {
     clock: mock.clock(on),
     speech: speechOf(),
     opened: [] as string[],
+    toasts: [] as string[],
+    failure: '',
     isReading: false,
     settingsChange: 1,
     layout: {},
@@ -106,6 +112,10 @@ function world(on: On, locale: string) {
   on('ui.open', (_, e) => {
     it.opened.push(e.id)
     return { value: { isPlaced: true } }
+  })
+  on('ui.toast', (_, e) => {
+    it.toasts.push(e.text)
+    return { value: undefined }
   })
   on('env.get', () => ({ value: 'D:\\Personal\\claude-code\\1.0\\claude.exe' }))
   on('fs.read', (_, e) => ({
@@ -148,9 +158,11 @@ function world(on: On, locale: string) {
       it.isReading = true
       it.spoken.push(String(e.init?.stdin))
     }
-    const stdout = JSON.stringify(it.speech)
+    const stdout = it.failure ? '' : JSON.stringify(it.speech)
+    const exitCode = it.failure ? 1 : 0
+    const stderr = it.failure
     return {
-      value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
+      value: { exitCode, stdout, stderr, isStdoutTruncated: false, isStderrTruncated: false },
     }
   })
 
@@ -195,14 +207,14 @@ test('auto shows what is set, here or elsewhere', async ($, on) => {
   const auto = async () => (await ui.find({ key: 'auto' }))?.props.label
 
   await ui.press({ key: 'auto' })
-  expect(await auto()).toBe('Let only the chosen sessions speak')
+  expect(await auto()).toBe('Turn the voice off by default')
   expect(it.commands).toEqual(['set auto on'])
 
   // Another session turns auto off.
   it.speech.isAuto = false
   it.settingsChange = 2
   await it.clock.advance(1000)
-  expect(await auto()).toBe('Let every session speak')
+  expect(await auto()).toBe('Turn the voice on by default in every session')
   await ui.unmount()
 })
 
@@ -239,11 +251,14 @@ test('a voice is downloaded only on request, with its size and license told', as
   await ui.select({ key: 'language', value: 'german' })
   expect(it.commands).toEqual([])
   expect((await ui.find({ key: 'voice-juergen' }))?.props.label).toBe(
-    'Download Juergen (225 MB) and use it',
+    'Download Juergen, 225 MB, no license stated',
   )
   expect(await ui.find({ type: 'Link', text: 'no license stated' })).toBeDefined()
 
+  // No license: told first, downloaded on a second click.
   await ui.press({ key: 'voice-juergen' })
+  expect(it.commands).toEqual([])
+  await ui.press({ key: 'confirm' })
   expect(it.commands).toEqual(['install german juergen'])
   expect(await ui.find({ type: 'Text', text: '0 of 225 MB' })).toBeDefined()
 
@@ -254,8 +269,64 @@ test('a voice is downloaded only on request, with its size and license told', as
   it.speech.install = { ...it.speech.install!, error: 'no network' }
   await it.clock.advance(1000)
   expect(await ui.find({ key: 'cancel' })).toBeUndefined()
+  expect(it.toasts).toEqual(['Juergen could not be downloaded'])
   await ui.press({ key: 'dismiss' })
   expect(it.speech.install).toBe(null)
+  await ui.unmount()
+})
+
+test('the first voice speaks and is turned on once downloaded', async ($, on) => {
+  const it = world(on, 'de-DE')
+  it.speech.current = null
+  it.speech.languages[1]!.voices[0]!.license = 'CC0'
+  await $.session.start(START)
+  const pane = await $.ui.mount(PANE)
+  const bar = await $.ui.mount(BAND)
+
+  // The app's language comes first.
+  expect((await pane.find({ key: 'language' }))?.props.value).toBe('german')
+  await pane.press({ key: 'voice-juergen' })
+  it.speech.install = { ...it.speech.install!, megabytes: 90 }
+  await it.clock.advance(1000)
+  expect((await bar.find({ key: 'settings' }))?.text).toContain('↓ 40%')
+  // No second download meanwhile.
+  expect(await pane.find({ key: 'voice-paul' })).toBeUndefined()
+
+  it.speech.install = null
+  it.speech.current = { language: 'german', voice: 'juergen' }
+  await it.clock.advance(1000)
+  await it.clock.advance(1000)
+  expect(it.commands).toEqual(['install german juergen', 'enable', 'speak --force'])
+  expect(it.spoken).toEqual(['Hallo, hier spricht Juergen.'])
+  expect(it.toasts).toEqual(['Juergen is ready'])
+  await pane.unmount()
+  await bar.unmount()
+})
+
+test('a language resumes with its last voice', async ($, on) => {
+  const it = world(on, 'en-US')
+  it.speech.current = { language: 'german', voice: 'juergen' }
+  it.speech.languages[0]!.voice = 'paul'
+  await $.session.start(START)
+  const ui = await $.ui.mount(PANE)
+
+  await ui.select({ key: 'language', value: 'french' })
+  expect(it.commands[0]).toBe('choose french paul')
+  await ui.unmount()
+})
+
+test('a failing engine says why, and can be tried again', async ($, on) => {
+  const it = world(on, 'en-US')
+  it.failure = 'catalog.json: wrong'
+  await $.session.start(START)
+  const ui = await $.ui.mount(BAND)
+
+  expect(
+    await ui.find({ type: 'Text', text: 'The voice is unavailable (catalog.json: wrong)' }),
+  ).toBeDefined()
+  it.failure = ''
+  await ui.press({ key: 'retry' })
+  expect(await ui.find({ key: 'toggle' })).toBeDefined()
   await ui.unmount()
 })
 

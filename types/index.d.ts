@@ -12,12 +12,16 @@ export type Voice = {
 
 export type Language = {
   id: string
+  /** Its ISO code, such as `fr`. */
+  locale: string
   name: string
   /** What its voices say, in it; `{voice}` stands for the voice's name. */
   greeting: string
   enabled: string
   /** What one more voice downloads; absent when not known beforehand. */
   megabytes: number | null
+  /** The voice last used in it. */
+  voice: string | null
   voices: Voice[]
 }
 
@@ -50,12 +54,18 @@ declare module 'claude-code' {
   interface PluginState {
     'read-aloud': {
       speech: Shaped<Speech | null>
+      /** Why the engine gives no state, when it fails. */
+      failure: string | null
       isReading: boolean
+      /** The download this session asked for, until it ends. */
+      requested: Shaped<{ language: string; voice: string; isFirst: boolean } | null>
       /** The desktop app's language, such as `en-US`. */
       locale: string
       /** The language whose voices the settings show; absent, the one in use. */
       shownLanguage: string | null
       areAllVoicesShown: boolean
+      /** The voice whose license is told before its download. */
+      confirmedVoice: string | null
     }
   }
 }

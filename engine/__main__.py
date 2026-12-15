@@ -151,7 +151,9 @@ class Engine:
     def _describe_language(self, language: Language) -> dict[str, Any]:
         return {
             "id": language.id,
+            "locale": language.locale,
             "name": language.name,
+            "voice": self.store.settings()["voices"].get(language.id),
             "greeting": language.greeting,
             "enabled": language.enabled,
             "megabytes": self.library.missing_megabytes(language),

@@ -52,7 +52,7 @@ class CatalogTest(FolderTest):
     def test_a_community_language_brings_its_own_voices(self):
         own = self.folder / "catalog.json"
         own.write_text(json.dumps({
-            "languages": [{"id": "breton", "name": "Brezhoneg", "greeting": "{voice}",
+            "languages": [{"id": "breton", "locale": "br", "name": "Brezhoneg", "greeting": "{voice}",
                            "enabled": "ok", "config": "hf://a/b/breton.yaml"}],
             "voices": [{"id": "nolwenn", "name": "Nolwenn", "origin": "breton",
                         "license": "CC0", "source": "https://x.y", "audio": "hf://a/b/n.wav"}],

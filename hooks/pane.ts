@@ -8,5 +8,6 @@ export const PANE = 'settings'
 
 export async function openSettings($: EngineInterface): Promise<void> {
   await showLanguage($, null)
-  await $.ui.open({ id: PANE, title: (await messages($)).settings, closeOnEscape: true })
+  const { settings: title } = await messages($)
+  await $.ui.open({ id: PANE, title, focus: true, closeOnEscape: true })
 }

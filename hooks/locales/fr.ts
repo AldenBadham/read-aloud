@@ -5,9 +5,16 @@ export const fr: Messages = {
   disable: 'Désactiver la voix',
   play: 'Lire le dernier message',
   stop: 'Arrêter la lecture',
-  enableAuto: 'Faire parler toutes les sessions',
-  disableAuto: 'Ne faire parler que les sessions choisies',
-  openSettings: voice => (voice ? `Réglages de la voix (${voice})` : 'Choisir une voix'),
+  enableAuto: 'Activer la voix par défaut dans toutes les sessions',
+  disableAuto: 'Ne plus activer la voix par défaut',
+  openSettings: (voice, download) => {
+    if (download) {
+      return `Réglages de la voix, téléchargement de ${download.name}`
+    }
+
+    return voice ? `Réglages de la voix (${voice})` : 'Choisir une voix'
+  },
+  percent: percent => (percent === null ? '…' : `${percent} %`),
   chooseVoice: 'Choisir une voix',
 
   settings: 'Réglages de la voix',
@@ -24,25 +31,36 @@ export const fr: Messages = {
   },
   voiceInUse: name => `${name}, voix actuelle : réécouter`,
   useVoice: name => `Utiliser ${name}`,
-  downloadVoice: (name, megabytes) =>
-    `Télécharger ${name}${megabytes ? ` (${megabytes} Mo)` : ''} et l'utiliser`,
+  downloadVoice: (name, megabytes, license) =>
+    `Télécharger ${name}${megabytes ? `, ${megabytes} Mo` : ''}, ${license}`,
+  licenseUnknown:
+    "Son auteur n'indique aucune licence. Vérifie sa source avant tout usage autre que personnel.",
+  licenseNonCommercial: 'Cette voix est réservée à un usage non commercial.',
+  confirmDownload: megabytes => (megabytes ? `Télécharger (${megabytes} Mo)` : 'Télécharger'),
   showAllVoices: count => `Afficher d'autres voix, avec un accent (${count})`,
   stillInUse: (language, voice) =>
     `Les réponses restent lues en ${language} par ${voice}, tant que tu n'as pas téléchargé de voix ici.`,
   firstVoice: megabytes =>
-    `Choisis une voix pour la télécharger${megabytes ? ` (${megabytes} Mo)` : ''}. Elle fonctionne ensuite hors ligne.`,
+    `Choisis une voix pour la télécharger${megabytes ? ` (${megabytes} Mo)` : ''}. Elle fonctionne ensuite hors ligne, et s'active ici.`,
   downloading: name => `Téléchargement de ${name}`,
   received: (megabytes, total) =>
     total ? `${Math.min(megabytes, total)} sur ${total} Mo` : `${megabytes} Mo`,
-  downloadFailed: name => `${name} n'a pas pu être téléchargée`,
+  downloadFailed: name => `Échec du téléchargement de ${name}`,
+  voiceReady: name => `Voix installée : ${name}`,
+  interrupted: 'Le téléchargement a été interrompu.',
+  checkConnection: 'Vérifie ta connexion, puis réessaie.',
   cancel: 'Annuler',
   retry: 'Réessayer',
   dismiss: 'Fermer',
 
   reading: 'Lecture',
-  autoSetting: 'Lire les réponses de toutes les sessions',
+  on: 'activé',
+  off: 'désactivé',
+  sessionSetting: 'Lire les réponses de cette session',
+  autoSetting: 'Activée par défaut dans toutes les sessions',
+  autoNotice: "Seule la session affichée à l'écran est lue.",
   cutByPrompt: "Arrêter la lecture quand j'envoie un message",
-  extent: 'Lire automatiquement',
+  extent: 'Partie à lire',
   extentFull: 'Toute la réponse',
   extentOpening: 'Son premier paragraphe',
   volume: 'Volume',
@@ -57,7 +75,7 @@ export const fr: Messages = {
     `Voix ${isEnabled ? 'activée' : 'désactivée'} ici, ${voice}, auto ${isAuto ? 'activé' : 'désactivé'}.`,
 
   nothingToRead: 'Aucun message à lire',
-  engineFailed: reason => `La commande vocale a échoué (${reason})`,
+  engineFailed: reason => `La voix est indisponible (${reason})`,
   windowUnknown: reason => `Session affichée inconnue, rien n'est lu (${reason})`,
   trackingStopped: reason => `La lecture n'est plus suivie (${reason})`,
 }

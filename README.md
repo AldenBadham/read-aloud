@@ -17,7 +17,7 @@ screen. The bar above the prompt:
 | --- | --- | --- |
 | left | 🔊 / 🔇 | voice on or off in this session |
 | middle | ▶ | play, or replay, the last message, even with the voice off |
-| middle | 🔁 / ⊘ | auto on or off: every session speaks, unless turned off there |
+| middle | 🔁 / ⊘ | auto on or off: the voice is on by default in every session, unless turned off there |
 | middle | ■ | stop; dimmed while nothing is read |
 | right | voice's name ⚙ | the settings |
 
@@ -25,12 +25,12 @@ The same from the keyboard: `/read-aloud on|off|play|stop|auto|settings`.
 
 ## Settings
 
-They are shared by every session:
+All but "in this session" are shared by every session:
 
 - **Voice:** the language, then the voice. Those already on the computer are used at
   once; the others show the size of their download, and their license.
-- **Reading:** whether every session speaks, whether sending a message cuts the
-  reading, how much is read automatically (the whole answer or its first paragraph;
+- **Reading:** whether this session is read, whether every session is by default,
+  whether sending a message cuts the reading, how much is read (the whole answer or its first paragraph;
   ▶ always reads it whole), and the volume.
 
 Not in the settings: `pronunciation/<language>.json`, in the data folder, maps a
@@ -52,7 +52,8 @@ Needs Windows, the Claude desktop app and Python 3.10 or later (`python` on the 
 
 2. In a new session, click **Choose a voice** above the prompt, and pick one. The mod
    downloads the synthesizer (8 MB), the language's model (219 MB) and the voice (6 MB).
-   Each other voice of the language then takes 6 MB.
+   It then introduces itself, and is turned on in that session; elsewhere, click 🔇, or 🔁
+   for every session. Each other voice of the language takes 6 MB.
 
 ## Options
 
@@ -69,7 +70,7 @@ To remove everything that was downloaded, delete the data folder.
 - **Nothing is heard:** look at `state/error.log` in the data folder. It is written
   when the synthesizer fails.
 - **A download fails:** the settings show the reason. **Try again** resumes with what is missing.
-- **"Python" errors:** give the full path of `python.exe` in the `python` option.
+- **"The voice is unavailable":** the reason follows. If it is about Python, give the full path of `python.exe` in the `python` option.
 
 ## Privacy
 
@@ -97,5 +98,6 @@ downloaded from their authors, under their own terms.
 | Cosette and Jean | CC BY-NC 4.0: **no commercial use** |
 | Daan, Giovanni, Juergen, Lola and Rafael | **none stated** by their authors: check before any use beyond your own |
 
-The settings show each voice's license, with a link to its source. If you publish sound
+The settings show each voice's license, with a link to its source, and warn before
+downloading one that is non-commercial or has none stated. If you publish sound
 made with a CC BY voice, you have to credit its author.

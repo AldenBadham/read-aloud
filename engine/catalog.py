@@ -10,6 +10,8 @@ OWN_CATALOG = Path(__file__).resolve().parent / "catalog.json"
 @dataclass(frozen=True)
 class Language:
     id: str
+    # ISO code: shown first to who uses the app in it.
+    locale: str
     name: str
     greeting: str
     enabled: str

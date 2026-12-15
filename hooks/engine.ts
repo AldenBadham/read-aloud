@@ -2,7 +2,7 @@ import type { EngineInterface } from 'claude-code'
 
 import type { Speech } from '../types'
 import { messages } from './locales'
-import { getSpeech, setIsReading, setSpeech } from './state'
+import { getSpeech, setFailure, setIsReading, setSpeech } from './state'
 
 const COMMAND_TIMEOUT_MS = 5000
 
@@ -35,9 +35,12 @@ export async function run($: EngineInterface, args: string[], stdin?: string): P
 
     const answer = JSON.parse(stdout) as Speech
     await setSpeech($, answer)
+    await setFailure($, null)
     await checkReading($)
   } catch (error) {
-    $.ui.toast((await messages($)).engineFailed(String(error)))
+    const reason = error instanceof Error ? error.message : String(error)
+    await setFailure($, reason)
+    $.ui.toast((await messages($)).engineFailed(reason))
   }
 }
 

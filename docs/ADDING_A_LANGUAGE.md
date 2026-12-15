@@ -11,7 +11,7 @@ entry to `languages`, plus its native voices to `voices`. No code changes.
 ```json
 {
   "languages": [
-    { "id": "polish", "name": "Polski", "greeting": "Cześć, tu {voice}.", "enabled": "Głos jest włączony w tej sesji." }
+    { "id": "polish", "locale": "pl", "name": "Polski", "greeting": "Cześć, tu {voice}.", "enabled": "Głos jest włączony w tej sesji." }
   ],
   "voices": [
     { "id": "ola", "name": "Ola", "origin": "polish", "license": "CC0", "source": "https://example.org/ola" }
@@ -22,6 +22,7 @@ entry to `languages`, plus its native voices to `voices`. No code changes.
 | Field | Meaning |
 | --- | --- |
 | language `id` | what `pocket-tts generate --language` takes |
+| `locale` | its ISO code: the settings first open on the app's language |
 | `name` | the language's own name for itself |
 | `greeting`, `enabled` | what a voice says when chosen, and when turned on; `{voice}` is its name |
 | voice `id` | what `pocket-tts generate --voice` takes |
@@ -31,6 +32,8 @@ entry to `languages`, plus its native voices to `voices`. No code changes.
 
 To try it, or to keep it for yourself, put the same content in
 `~/.claude/read-aloud/catalog.json`: it is added to the mod's own and survives updates.
+Open a new session to see it. If the file is written wrong, the bar says what is wrong in
+place of the controls: correct it, then click **Try again**.
 To share it, open a pull request on `engine/catalog.json`.
 
 ## Pocket TTS does not speak it yet

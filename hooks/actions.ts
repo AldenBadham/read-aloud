@@ -4,8 +4,8 @@ import type { Extent } from '../types'
 import { run } from './engine'
 import { messages } from './locales'
 import { openSettings } from './pane'
-import { getSpeech } from './state'
-import { currentLanguage, currentVoice } from './voices'
+import { getIsReading, getRequested, getSpeech, setConfirmedVoice, setRequested } from './state'
+import { currentDownload, currentLanguage, currentVoice, installName } from './voices'
 
 // What the person can do, from the controls, the settings and the command.
 
@@ -45,17 +45,44 @@ export async function replay($: EngineInterface): Promise<void> {
 /** Takes an installed voice, which introduces itself. */
 export async function chooseVoice($: EngineInterface, language: string, id: string): Promise<void> {
   await run($, ['choose', language, id])
-  const speech = await getSpeech($)
-  const voice = speech && currentVoice(speech)
-
-  if (speech && voice) {
-    await say($, (currentLanguage(speech)?.greeting ?? '').replace('{voice}', voice.name))
-  }
+  await introduce($)
 }
 
-/** Downloads a voice; the engine takes it once it is there. */
+/** Downloads a voice; the engine takes it once it is there, then followInstall tells. */
 export async function installVoice($: EngineInterface, language: string, id: string): Promise<void> {
+  const isFirst = !(await getSpeech($))?.current
+  await setConfirmedVoice($, null)
+  await setRequested($, { language, voice: id, isFirst })
   await run($, ['install', language, id])
+}
+
+/**
+ * Tells how the download this session asked for ended. The voice introduces
+ * itself; the very first one is also turned on here, as that is what it is for.
+ */
+export async function followInstall($: EngineInterface): Promise<void> {
+  const requested = await getRequested($)
+  const speech = await getSpeech($)
+
+  if (requested === null || speech === null || currentDownload(speech)) {
+    return
+  }
+
+  await setRequested($, null)
+  const t = await messages($)
+  const { current } = speech
+
+  if (speech.install) {
+    $.ui.toast(t.downloadFailed(installName(speech)))
+  } else if (current?.language === requested.language && current.voice === requested.voice) {
+    $.ui.toast(t.voiceReady(currentVoice(speech)?.name ?? ''))
+
+    if (requested.isFirst) {
+      await run($, ['enable'])
+    }
+
+    await introduce($)
+  }
 }
 
 /** Ends the download, or puts away the failed one. */
@@ -77,6 +104,21 @@ export async function setExtent($: EngineInterface, extent: Extent): Promise<voi
 
 export async function setVolume($: EngineInterface, percent: string): Promise<void> {
   await run($, ['set', 'volume', percent])
+
+  // A reading under way takes the new volume by itself.
+  if (!(await getIsReading($))) {
+    await introduce($)
+  }
+}
+
+/** Has the voice in use say its name. */
+async function introduce($: EngineInterface): Promise<void> {
+  const speech = await getSpeech($)
+  const voice = speech && currentVoice(speech)
+
+  if (speech && voice) {
+    await say($, (currentLanguage(speech)?.greeting ?? '').replace('{voice}', voice.name))
+  }
 }
 
 async function say($: EngineInterface, text: string): Promise<void> {

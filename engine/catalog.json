@@ -1,12 +1,12 @@
 {
   "languages": [
-    { "id": "english", "name": "English", "greeting": "Hello, this is {voice}.", "enabled": "The voice is on in this session." },
-    { "id": "french", "name": "Français", "greeting": "Bonjour, ici {voice}.", "enabled": "La voix est activée dans cette session." },
-    { "id": "german", "name": "Deutsch", "greeting": "Hallo, hier spricht {voice}.", "enabled": "Die Stimme ist in dieser Sitzung eingeschaltet." },
-    { "id": "spanish", "name": "Español", "greeting": "Hola, soy {voice}.", "enabled": "La voz está activada en esta sesión." },
-    { "id": "italian", "name": "Italiano", "greeting": "Ciao, sono {voice}.", "enabled": "La voce è attiva in questa sessione." },
-    { "id": "portuguese", "name": "Português", "greeting": "Olá, aqui é {voice}.", "enabled": "A voz está ativada nesta sessão." },
-    { "id": "dutch", "name": "Nederlands", "greeting": "Hallo, dit is {voice}.", "enabled": "De stem staat aan in deze sessie." }
+    { "id": "english", "locale": "en", "name": "English", "greeting": "Hello, this is {voice}.", "enabled": "The voice is on in this session." },
+    { "id": "french", "locale": "fr", "name": "Français", "greeting": "Bonjour, ici {voice}.", "enabled": "La voix est activée dans cette session." },
+    { "id": "german", "locale": "de", "name": "Deutsch", "greeting": "Hallo, hier spricht {voice}.", "enabled": "Die Stimme ist in dieser Sitzung eingeschaltet." },
+    { "id": "spanish", "locale": "es", "name": "Español", "greeting": "Hola, soy {voice}.", "enabled": "La voz está activada en esta sesión." },
+    { "id": "italian", "locale": "it", "name": "Italiano", "greeting": "Ciao, sono {voice}.", "enabled": "La voce è attiva in questa sessione." },
+    { "id": "portuguese", "locale": "pt", "name": "Português", "greeting": "Olá, aqui é {voice}.", "enabled": "A voz está ativada nesta sessão." },
+    { "id": "dutch", "locale": "nl", "name": "Nederlands", "greeting": "Hallo, dit is {voice}.", "enabled": "De stem staat aan in deze sessie." }
   ],
   "voices": [
     { "id": "estelle", "name": "Estelle", "origin": "french", "license": "CC0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/unmute-prod-website/developpeuse-3.wav" },

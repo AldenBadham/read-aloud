@@ -7,7 +7,8 @@ from pathlib import Path
 
 from catalog import Catalog, Language, Voice
 
-# What one of Pocket TTS's own models and voices weighs.
+# What Pocket TTS, one of its own models and one of its voices weigh.
+SYNTHESIZER_MEGABYTES = 8
 MODEL_MEGABYTES = 219
 VOICE_MEGABYTES = 6
 NO_TELEMETRY = {"HF_HUB_DISABLE_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
@@ -24,13 +25,16 @@ class Library:
     def received_megabytes(self) -> int:
         """What downloads have brought, until their duplicates are dropped."""
         sizes = [blob.stat().st_size for blob in self.model.glob("hub/*/blobs/*")]
-        return sum(sizes) // 1_000_000
+        return sum(sizes) // 1_000_000 + (
+            SYNTHESIZER_MEGABYTES if self.synthesizer.exists() else 0)
 
     def missing_megabytes(self, language: Language) -> int | None:
         """What one more voice downloads; not known for a community model."""
         if language.config:
             return None
-        return VOICE_MEGABYTES + (0 if self.has_model(language) else MODEL_MEGABYTES)
+        return (VOICE_MEGABYTES
+                + (0 if self.has_model(language) else MODEL_MEGABYTES)
+                + (0 if self.synthesizer.exists() else SYNTHESIZER_MEGABYTES))
 
     def has_model(self, language: Language) -> bool:
         if language.config:

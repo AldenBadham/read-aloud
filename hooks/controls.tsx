@@ -50,15 +50,18 @@ export function registerControls(on: On): void {
       : (voice?.name ?? t.chooseVoice)
 
     return (
-      <Box width="100%" justifyContent="space-between" alignItems="center">
-        <Button
-          key="toggle"
-          label={speech.isEnabled ? t.disable : t.enable}
-          onPress={() => (speech.isEnabled ? disable($) : enable($))}
-        >
-          <Text>{speech.isEnabled ? ICON.voiceOn : ICON.voiceOff}</Text>
-        </Button>
-        <Box alignItems="center" gap={1}>
+      // Three equal parts: the middle stays centred however long the voice's name.
+      <Box width="100%" alignItems="center">
+        <Box width="33%" justifyContent="flex-start">
+          <Button
+            key="toggle"
+            label={speech.isEnabled ? t.disable : t.enable}
+            onPress={() => (speech.isEnabled ? disable($) : enable($))}
+          >
+            <Text>{speech.isEnabled ? ICON.voiceOn : ICON.voiceOff}</Text>
+          </Button>
+        </Box>
+        <Box width="34%" justifyContent="center" alignItems="center" gap={1}>
           <Button key="play" label={t.play} onPress={() => replay($)}>
             <Text>{ICON.play}</Text>
           </Button>
@@ -73,15 +76,17 @@ export function registerControls(on: On): void {
             <Text dimColor={!isReading}>{ICON.stop}</Text>
           </Button>
         </Box>
-        <Button
-          key="settings"
-          label={t.openSettings(voice?.name, download)}
-          onPress={() => openSettings($)}
-        >
-          <Text>
-            {voiceText} {ICON.settings}
-          </Text>
-        </Button>
+        <Box width="33%" justifyContent="flex-end">
+          <Button
+            key="settings"
+            label={t.openSettings(voice?.name, download)}
+            onPress={() => openSettings($)}
+          >
+            <Text>
+              {voiceText} {ICON.settings}
+            </Text>
+          </Button>
+        </Box>
       </Box>
     )
   })

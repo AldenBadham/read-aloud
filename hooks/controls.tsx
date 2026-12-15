@@ -1,0 +1,65 @@
+import type { On } from 'claude-code'
+
+import { disable, enable, replay, setVoice, stop, toggleAuto } from './actions'
+import { messages } from './locales'
+import { getIsReading, getSpeech } from './state'
+
+// U+FE0E asks for the plain glyph, in the text's colour, over the emoji.
+const ICON = {
+  voiceOn: '🔊\uFE0E',
+  voiceOff: '🔇\uFE0E',
+  play: '▶\uFE0E',
+  stop: '■',
+  autoOn: '🔁\uFE0E',
+  autoOff: '⊘',
+}
+
+/** The band above the prompt: on or off, then the playback controls, then the voice. */
+export function registerControls(on: On): void {
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const speech = await getSpeech($)
+
+    if (e.props.hasSurvey || speech === null) {
+      return next(e)
+    }
+
+    const { Box, Button, Select, Text } = $.ui.resolve(e)
+    const t = await messages($)
+    const isReading = await getIsReading($)
+
+    return (
+      <Box width="100%" justifyContent="space-between" alignItems="center">
+        <Button
+          key="toggle"
+          label={speech.isEnabled ? t.disable : t.enable}
+          onPress={() => (speech.isEnabled ? disable($) : enable($))}
+        >
+          <Text>{speech.isEnabled ? ICON.voiceOn : ICON.voiceOff}</Text>
+        </Button>
+        <Box alignItems="center" gap={1}>
+          <Button key="play" label={t.play} onPress={() => replay($)}>
+            <Text>{ICON.play}</Text>
+          </Button>
+          <Button
+            key="auto"
+            label={speech.isAuto ? t.disableAuto : t.enableAuto}
+            onPress={() => toggleAuto($)}
+          >
+            <Text>{speech.isAuto ? ICON.autoOn : ICON.autoOff}</Text>
+          </Button>
+          <Button key="stop" label={t.stop} onPress={() => stop($)}>
+            <Text dimColor={!isReading}>{ICON.stop}</Text>
+          </Button>
+        </Box>
+        <Select
+          key="voice"
+          value={speech.voice}
+          options={speech.voices.map(v => ({ value: v.id, label: v.name }))}
+          onSelect={id => {
+            void setVoice($, id)
+          }}
+        />
+      </Box>
+    )
+  })
+}

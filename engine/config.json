@@ -1,0 +1,8 @@
+{
+  "speech_language": "french",
+  "voices": [
+    { "id": "estelle", "name": "Estelle" },
+    { "id": "paul", "name": "Paul" }
+  ],
+  "chunk_size": 280
+}

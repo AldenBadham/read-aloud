@@ -1,0 +1,23 @@
+{
+  "name": "read-aloud",
+  "version": "1.0.0",
+  "description": "Reads Claude's answers aloud with a local voice, with controls above the prompt",
+  "author": { "name": "AldenBadham" },
+  "license": "MIT",
+  "repository": "https://github.com/AldenBadham/read-aloud",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "python": {
+      "type": "string",
+      "title": "Python",
+      "description": "Command or path of Python 3.10 or later.",
+      "default": "python"
+    },
+    "dataFolder": {
+      "type": "string",
+      "title": "Data folder",
+      "description": "Holds the synthesizer, its model, the pronunciation list and the state. ~ is allowed.",
+      "default": "~/.claude/read-aloud"
+    }
+  }
+}

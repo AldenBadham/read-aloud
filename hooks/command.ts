@@ -1,8 +1,10 @@
 import type { EngineInterface, On } from 'claude-code'
 
-import { disable, enable, replay, setVoice, stop, toggleAuto } from './actions'
+import { disable, enable, replay, stop, toggleAuto } from './actions'
 import { messages } from './locales'
+import { openSettings } from './pane'
 import { getSpeech } from './state'
+import { currentVoice } from './voices'
 
 const NAME = 'read-aloud'
 
@@ -17,17 +19,16 @@ export function registerCommand(on: On): void {
   on('command.run', { command: NAME }, async ($, e) => {
     await execute($, e.args.trim().toLowerCase())
     const t = await messages($)
-    const current = await getSpeech($)
+    const speech = await getSpeech($)
 
-    if (current === null) {
+    if (speech === null) {
       return { text: t.engineFailed(NAME), isTextDisplayOnly: true }
     }
 
-    const voice = current.voices.find(v => v.id === current.voice)?.name ?? current.voice
-    const status = t.status(current.isEnabled, voice, current.isAuto)
-    const help = t.commandHelp(NAME, current.voices.map(v => v.id).join(', '))
+    const voice = currentVoice(speech)?.name ?? t.chooseVoice
+    const status = t.status(speech.isEnabled, voice, speech.isAuto)
 
-    return { text: `${status} ${help}`, isTextDisplayOnly: true }
+    return { text: `${status} ${t.commandHelp(NAME)}`, isTextDisplayOnly: true }
   })
 }
 
@@ -43,11 +44,7 @@ async function execute($: EngineInterface, action: string): Promise<void> {
       return stop($)
     case 'auto':
       return toggleAuto($)
-  }
-
-  const voices = (await getSpeech($))?.voices ?? []
-
-  if (voices.some(v => v.id === action)) {
-    await setVoice($, action)
+    case 'settings':
+      return openSettings($)
   }
 }

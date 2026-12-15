@@ -41,3 +41,12 @@ def split(text: str, chunk_size: int) -> list[str]:
             current = f"{current} {sentence}".strip()
         chunks.append(current)
     return chunks
+
+
+def opening(text: str) -> str:
+    """The first paragraph that says something, before any formatting is dropped."""
+    for paragraph in re.split(r"\n\s*\n", text):
+        if not paragraph.lstrip().startswith(("#", "```", "|")) and \
+                re.search(r"\w", clean(paragraph, {})):
+            return paragraph
+    return text

@@ -43,17 +43,20 @@ export async function run($: EngineInterface, args: string[], stdin?: string): P
 
 /**
  * Looks at the engine's state folder: a .job file is a reading under way, in
- * any session. Answers when the shared settings last changed.
+ * any session. Answers a mark that changes with the shared settings.
  */
-export async function checkReading($: EngineInterface): Promise<number> {
+export async function checkReading($: EngineInterface): Promise<string> {
   const current = await getSpeech($)
 
   if (current === null) {
-    return 0
+    return ''
   }
 
   const files = await $.fs.list(current.stateFolder)
   await setIsReading($, files.some(f => f.name.endsWith('.job')))
 
-  return files.find(f => f.name === 'settings.json')?.mtimeMs ?? 0
+  return files
+    .filter(f => f.name === 'settings.json' || f.name === 'install.json')
+    .map(f => `${f.name} ${f.mtimeMs}`)
+    .join()
 }

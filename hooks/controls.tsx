@@ -1,8 +1,10 @@
 import type { On } from 'claude-code'
 
-import { disable, enable, replay, setVoice, stop, toggleAuto } from './actions'
+import { disable, enable, replay, stop, toggleAuto } from './actions'
 import { messages } from './locales'
+import { openSettings } from './pane'
 import { getIsReading, getSpeech } from './state'
+import { currentVoice } from './voices'
 
 // U+FE0E asks for the plain glyph, in the text's colour, over the emoji.
 const ICON = {
@@ -12,9 +14,10 @@ const ICON = {
   stop: '■',
   autoOn: '🔁\uFE0E',
   autoOff: '⊘',
+  settings: '⚙\uFE0E',
 }
 
-/** The band above the prompt: on or off, then the playback controls, then the voice. */
+/** The band above the prompt: on or off, then the playback controls, then the voice and its settings. */
 export function registerControls(on: On): void {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const speech = await getSpeech($)
@@ -23,9 +26,10 @@ export function registerControls(on: On): void {
       return next(e)
     }
 
-    const { Box, Button, Select, Text } = $.ui.resolve(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
     const t = await messages($)
     const isReading = await getIsReading($)
+    const voice = currentVoice(speech)
 
     return (
       <Box width="100%" justifyContent="space-between" alignItems="center">
@@ -51,14 +55,11 @@ export function registerControls(on: On): void {
             <Text dimColor={!isReading}>{ICON.stop}</Text>
           </Button>
         </Box>
-        <Select
-          key="voice"
-          value={speech.voice}
-          options={speech.voices.map(v => ({ value: v.id, label: v.name }))}
-          onSelect={id => {
-            void setVoice($, id)
-          }}
-        />
+        <Button key="settings" label={t.openSettings(voice?.name)} onPress={() => openSettings($)}>
+          <Text>
+            {voice?.name ?? t.chooseVoice} {ICON.settings}
+          </Text>
+        </Button>
       </Box>
     )
   })

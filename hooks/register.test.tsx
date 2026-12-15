@@ -1,6 +1,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
+import type { Speech, Voice } from '../types'
+
 const BAND = {
   plugin: 'read-aloud',
   component: 'AbovePrompt',
@@ -17,26 +19,79 @@ const BAND = {
   },
 } as const
 
+const PANE = {
+  plugin: 'read-aloud',
+  component: 'Pane',
+  requestId: 'settings',
+  surface: 'desktop',
+  props: {
+    title: 'Voice settings',
+    isFocused: false,
+    bodyColumns: 40,
+    placement: 'dock',
+    scroll: { offset: 0, bodyRows: 40 },
+    view: {},
+  },
+} as const
+
 const START = { cwd: '/', surface: 'desktop', isInteractive: true } as const
 
 const file = (name: string, mtimeMs: number) =>
   ({ name, kind: 'file', size: 1, mtimeMs, isLink: false }) as const
 
+const voice = (id: string, origin: string, rest: Partial<Voice> = {}): Voice => ({
+  id,
+  name: id[0]?.toUpperCase() + id.slice(1),
+  origin,
+  isNative: false,
+  isInstalled: false,
+  license: 'CC0',
+  source: `https://voices.test/${id}`,
+  ...rest,
+})
+
+const speechOf = (): Speech => ({
+  isEnabled: false,
+  current: { language: 'french', voice: 'estelle' },
+  isAuto: false,
+  isCutByPrompt: true,
+  extent: 'full',
+  volume: 100,
+  languages: [
+    {
+      id: 'french',
+      name: 'Français',
+      greeting: 'Bonjour, ici {voice}.',
+      enabled: 'La voix est activée.',
+      megabytes: 6,
+      voices: [
+        voice('estelle', 'Français', { isNative: true, isInstalled: true }),
+        voice('paul', 'English', { isInstalled: true }),
+        voice('jean', 'English', { license: 'CC BY-NC 4.0' }),
+      ],
+    },
+    {
+      id: 'german',
+      name: 'Deutsch',
+      greeting: 'Hallo, hier spricht {voice}.',
+      enabled: 'Die Stimme ist an.',
+      megabytes: 225,
+      voices: [
+        voice('juergen', 'Deutsch', { isNative: true, license: null }),
+        voice('paul', 'English'),
+      ],
+    },
+  ],
+  install: null,
+  stateFolder: '/state',
+})
+
 /** Stands for the engine, the desktop app and the transcript. */
 function world(on: On, locale: string) {
   const it = {
     clock: mock.clock(on),
-    speech: {
-      isEnabled: false,
-      voice: 'estelle',
-      isAuto: false,
-      voices: [
-        { id: 'estelle', name: 'Estelle' },
-        { id: 'paul', name: 'Paul' },
-      ],
-      speechLanguage: 'french',
-      stateFolder: '/state',
-    },
+    speech: speechOf(),
+    opened: [] as string[],
     isReading: false,
     settingsChange: 1,
     layout: {},
@@ -48,6 +103,10 @@ function world(on: On, locale: string) {
   on('session.id', () => ({ value: 'abc' }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
   on('command.register', () => ({ value: { command: 'read-aloud' } }))
+  on('ui.open', (_, e) => {
+    it.opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
   on('env.get', () => ({ value: 'D:\\Personal\\claude-code\\1.0\\claude.exe' }))
   on('fs.read', (_, e) => ({
     value: JSON.stringify({ locale: /^D:.Personal.config\.json$/.test(e.path) ? locale : 'wrong' }),
@@ -67,12 +126,23 @@ function world(on: On, locale: string) {
     ],
   }))
   on('process.run', (_, e) => {
-    const [command = '', value] = e.argv.slice(e.argv.indexOf('abc') + 1)
-    if (command !== 'status') it.commands.push([command, value].filter(Boolean).join(' '))
+    const [command = '', value, id = ''] = e.argv.slice(e.argv.indexOf('abc') + 1)
+    if (command !== 'status') it.commands.push([command, value, id].filter(Boolean).join(' '))
     if (command === 'enable') it.speech.isEnabled = true
     if (command === 'disable') it.speech.isEnabled = false
-    if (command === 'voice') it.speech.voice = String(value)
-    if (command === 'auto') it.speech.isAuto = value === 'on'
+    if (command === 'choose') it.speech.current = { language: String(value), voice: id }
+    if (command === 'install') {
+      it.speech.install = {
+        language: String(value),
+        voice: id,
+        megabytes: 0,
+        totalMegabytes: 225,
+        error: null,
+      }
+    }
+    if (command === 'cancel') it.speech.install = null
+    if (command === 'set' && value === 'auto') it.speech.isAuto = id === 'on'
+    if (command === 'set' && value === 'interrupt') it.speech.isCutByPrompt = id === 'on'
     if (command === 'stop') it.isReading = false
     if (command === 'speak') {
       it.isReading = true
@@ -97,8 +167,8 @@ test('the controls drive the engine', async ($, on) => {
   await ui.press({ key: 'play' })
   await ui.press({ key: 'toggle' })
 
-  expect(it.commands).toEqual(['enable', 'speak', 'stop', 'speak --force', 'disable'])
-  expect(it.spoken).toEqual(['La voix est activée dans cette session.', 'latest'])
+  expect(it.commands).toEqual(['enable', 'speak --force', 'stop', 'speak --force', 'disable'])
+  expect(it.spoken).toEqual(['La voix est activée.', 'latest'])
   await ui.unmount()
 })
 
@@ -118,23 +188,104 @@ test('stop lights up while any session reads', async ($, on) => {
   await ui.unmount()
 })
 
-test('the voice and auto show what is set, here or elsewhere', async ($, on) => {
+test('auto shows what is set, here or elsewhere', async ($, on) => {
   const it = world(on, 'en-US')
   await $.session.start(START)
   const ui = await $.ui.mount(BAND)
   const auto = async () => (await ui.find({ key: 'auto' }))?.props.label
 
-  await ui.select({ key: 'voice', value: 'paul' })
-  expect((await ui.find({ key: 'voice' }))?.props.value).toBe('paul')
   await ui.press({ key: 'auto' })
   expect(await auto()).toBe('Let only the chosen sessions speak')
-  expect(it.commands).toEqual(['voice paul', 'speak', 'auto on'])
+  expect(it.commands).toEqual(['set auto on'])
 
   // Another session turns auto off.
   it.speech.isAuto = false
   it.settingsChange = 2
   await it.clock.advance(1000)
   expect(await auto()).toBe('Let every session speak')
+  await ui.unmount()
+})
+
+test('without a voice, the controls have one chosen', async ($, on) => {
+  const it = world(on, 'en-US')
+  it.speech.current = null
+  await $.session.start(START)
+  const ui = await $.ui.mount(BAND)
+
+  await ui.press({ key: 'toggle' })
+  await ui.press({ key: 'play' })
+  await ui.press({ key: 'settings' })
+  expect(it.opened).toEqual(['settings', 'settings', 'settings'])
+  expect(it.spoken).toEqual([])
+  await ui.unmount()
+})
+
+test('an installed voice is used at once, and heard', async ($, on) => {
+  const it = world(on, 'en-US')
+  await $.session.start(START)
+  const ui = await $.ui.mount(PANE)
+
+  await ui.press({ key: 'voice-paul' })
+  expect(it.commands).toEqual(['choose french paul', 'speak --force'])
+  expect(it.spoken).toEqual(['Bonjour, ici Paul.'])
+  await ui.unmount()
+})
+
+test('a voice is downloaded only on request, with its size and license told', async ($, on) => {
+  const it = world(on, 'en-US')
+  await $.session.start(START)
+  const ui = await $.ui.mount(PANE)
+
+  await ui.select({ key: 'language', value: 'german' })
+  expect(it.commands).toEqual([])
+  expect((await ui.find({ key: 'voice-juergen' }))?.props.label).toBe(
+    'Download Juergen (225 MB) and use it',
+  )
+  expect(await ui.find({ type: 'Link', text: 'no license stated' })).toBeDefined()
+
+  await ui.press({ key: 'voice-juergen' })
+  expect(it.commands).toEqual(['install german juergen'])
+  expect(await ui.find({ type: 'Text', text: '0 of 225 MB' })).toBeDefined()
+
+  it.speech.install = { ...it.speech.install!, megabytes: 100 }
+  await it.clock.advance(1000)
+  expect(await ui.find({ type: 'Text', text: '100 of 225 MB' })).toBeDefined()
+
+  it.speech.install = { ...it.speech.install!, error: 'no network' }
+  await it.clock.advance(1000)
+  expect(await ui.find({ key: 'cancel' })).toBeUndefined()
+  await ui.press({ key: 'dismiss' })
+  expect(it.speech.install).toBe(null)
+  await ui.unmount()
+})
+
+test('voices with an accent are shown on request', async ($, on) => {
+  world(on, 'en-US')
+  await $.session.start(START)
+  const ui = await $.ui.mount(PANE)
+
+  expect(await ui.find({ key: 'voice-jean' })).toBeUndefined()
+  await ui.press({ key: 'all-voices' })
+  expect(await ui.find({ key: 'voice-jean' })).toBeDefined()
+  expect(await ui.find({ type: 'Link', text: 'CC BY-NC 4.0, non-commercial' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a message cuts the reading, unless the settings say not to', async ($, on) => {
+  const it = world(on, 'en-US')
+  on('prompt.submit', (_, e) => ({ text: e.text }))
+  await $.session.start(START)
+  const ui = await $.ui.mount(PANE)
+  const submitWhileReading = async () => {
+    it.isReading = true
+    await it.clock.advance(1000)
+    await $.prompt.submit({ text: 'hi', wait: false, origin: { kind: 'composer' } })
+  }
+
+  await submitWhileReading()
+  await ui.press({ key: 'interrupt' })
+  await submitWhileReading()
+  expect(it.commands).toEqual(['stop --own', 'set interrupt off'])
   await ui.unmount()
 })
 
@@ -191,8 +342,9 @@ test('/read-aloud does what the controls do', async ($, on) => {
       presentation: { isFullscreen: false, columns: 80 },
     })
 
-  await command('paul')
+  await command('settings')
   await command('nonsense')
-  expect((await command('auto'))?.text).toContain('Voice off here, Paul, auto on.')
-  expect(it.commands).toEqual(['voice paul', 'speak', 'auto on'])
+  expect((await command('auto'))?.text).toContain('Voice off here, Estelle, auto on.')
+  expect(it.opened).toEqual(['settings'])
+  expect(it.commands).toEqual(['set auto on'])
 })

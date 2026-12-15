@@ -1,0 +1,40 @@
+{
+  "languages": [
+    { "id": "english", "name": "English", "greeting": "Hello, this is {voice}.", "enabled": "The voice is on in this session." },
+    { "id": "french", "name": "Français", "greeting": "Bonjour, ici {voice}.", "enabled": "La voix est activée dans cette session." },
+    { "id": "german", "name": "Deutsch", "greeting": "Hallo, hier spricht {voice}.", "enabled": "Die Stimme ist in dieser Sitzung eingeschaltet." },
+    { "id": "spanish", "name": "Español", "greeting": "Hola, soy {voice}.", "enabled": "La voz está activada en esta sesión." },
+    { "id": "italian", "name": "Italiano", "greeting": "Ciao, sono {voice}.", "enabled": "La voce è attiva in questa sessione." },
+    { "id": "portuguese", "name": "Português", "greeting": "Olá, aqui é {voice}.", "enabled": "A voz está ativada nesta sessão." },
+    { "id": "dutch", "name": "Nederlands", "greeting": "Hallo, dit is {voice}.", "enabled": "De stem staat aan in deze sessie." }
+  ],
+  "voices": [
+    { "id": "estelle", "name": "Estelle", "origin": "french", "license": "CC0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/unmute-prod-website/developpeuse-3.wav" },
+    { "id": "alba", "name": "Alba", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/alba-mackenna/casual.wav" },
+    { "id": "anna", "name": "Anna", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p228_023_enhanced.wav" },
+    { "id": "azelma", "name": "Azelma", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p303_023_enhanced.wav" },
+    { "id": "charles", "name": "Charles", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p254_023_enhanced.wav" },
+    { "id": "eponine", "name": "Eponine", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p262_023_enhanced.wav" },
+    { "id": "eve", "name": "Eve", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p361_023_enhanced.wav" },
+    { "id": "fantine", "name": "Fantine", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p244_023_enhanced.wav" },
+    { "id": "george", "name": "George", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p315_023_enhanced.wav" },
+    { "id": "jane", "name": "Jane", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p339_023_enhanced.wav" },
+    { "id": "mary", "name": "Mary", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p333_023_enhanced.wav" },
+    { "id": "michael", "name": "Michael", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p360_023_enhanced.wav" },
+    { "id": "paul", "name": "Paul", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p259_023_enhanced.wav" },
+    { "id": "vera", "name": "Vera", "origin": "english", "license": "CC BY 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p229_023_enhanced.wav" },
+    { "id": "bill_boerst", "name": "Bill Boerst", "origin": "english", "license": "CC0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/voice-zero/bill_boerst.wav" },
+    { "id": "caro_davy", "name": "Caro Davy", "origin": "english", "license": "CC0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/voice-zero/caro_davy.wav" },
+    { "id": "peter_yearsley", "name": "Peter Yearsley", "origin": "english", "license": "CC0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/voice-zero/peter_yearsley.wav" },
+    { "id": "stuart_bell", "name": "Stuart Bell", "origin": "english", "license": "CC0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/voice-zero/stuart_bell.wav" },
+    { "id": "javert", "name": "Javert", "origin": "english", "license": "CC0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/voice-donations/Butter.wav" },
+    { "id": "marius", "name": "Marius", "origin": "english", "license": "CC0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/voice-donations/Selfie.wav" },
+    { "id": "cosette", "name": "Cosette", "origin": "english", "license": "CC BY-NC 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/expresso/ex04-ex02_confused_001_channel1_499s.wav" },
+    { "id": "jean", "name": "Jean", "origin": "english", "license": "CC BY-NC 4.0", "source": "https://huggingface.co/kyutai/tts-voices/blob/main/ears/p010/freeform_speech_01_enhanced.wav" },
+    { "id": "juergen", "name": "Juergen", "origin": "german", "license": null, "source": "https://huggingface.co/kyutai/pocket-tts/blob/add_lang_not_documented/de-DE-juergen.mp3" },
+    { "id": "lola", "name": "Lola", "origin": "spanish", "license": null, "source": "https://huggingface.co/kyutai/pocket-tts/blob/add_lang_not_documented/common_voice_es_19762977-enhanced-v2.mp3" },
+    { "id": "giovanni", "name": "Giovanni", "origin": "italian", "license": null, "source": "https://huggingface.co/kyutai/pocket-tts/blob/add_lang_not_documented/common_voice_it_36520747-enhanced-v2.mp3" },
+    { "id": "rafael", "name": "Rafael", "origin": "portuguese", "license": null, "source": "https://huggingface.co/kyutai/pocket-tts/blob/add_lang_not_documented/g-Vi8PgmSY0-enhanced-v2.wav" },
+    { "id": "daan", "name": "Daan", "origin": "dutch", "license": null, "source": "https://github.com/kyutai-labs/pocket-tts" }
+  ]
+}

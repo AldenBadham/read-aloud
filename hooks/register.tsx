@@ -1,11 +1,11 @@
 import type { Register } from 'claude-code'
 
-import { speak } from './actions'
 import { declareCommand, registerCommand } from './command'
 import { registerControls } from './controls'
 import { configure, run } from './engine'
 import { loadLocale, messages } from './locales'
 import { getIsReading, getSpeech } from './state'
+import { registerSettings } from './settings'
 import { startTracking } from './tracking'
 import { isSessionShown } from './window'
 
@@ -23,11 +23,13 @@ export const register: Register = (on, options) => {
     return started
   })
 
-  // Writing to Claude cuts this session's reading.
+  // Writing to Claude cuts this session's reading, unless the settings say not to.
   on('prompt.submit', async ($, e, next) => {
     const submitted = await next(e)
 
-    if (!e.command && !e.isMeta && (await getIsReading($))) {
+    const isPrompt = !e.command && !e.isMeta
+
+    if (isPrompt && (await getSpeech($))?.isCutByPrompt && (await getIsReading($))) {
       await run($, ['stop', '--own'])
     }
 
@@ -36,12 +38,13 @@ export const register: Register = (on, options) => {
 
   on('turn.complete', async ($, e, next) => {
     const ended = await next(e)
+    const speech = await getSpeech($)
     const isAnswer = e.agentId === undefined && e.reason === 'answer' && e.answer.trim() !== ''
 
-    if (isAnswer && (await getSpeech($))?.isEnabled) {
+    if (isAnswer && speech?.isEnabled && speech.current) {
       try {
         if (await isSessionShown($)) {
-          await speak($, e.answer)
+          await run($, ['speak'], e.answer)
         }
       } catch (error) {
         $.ui.toast((await messages($)).windowUnknown(String(error)))
@@ -53,4 +56,5 @@ export const register: Register = (on, options) => {
 
   registerCommand(on)
   registerControls(on)
+  registerSettings(on)
 }

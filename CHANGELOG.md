@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 - unreleased
+## 1.1.0 - 2026-12-16
 
 - Settings pane: language, voice, what is read automatically, volume.
 - Seven languages and 27 voices, each with its license and the size of its download.

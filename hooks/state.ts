@@ -20,6 +20,10 @@ const areAllVoicesShown = atom(
   { plugin: 'read-aloud', key: 'areAllVoicesShown' } as const,
   false,
 )
+const isVoiceListShown = atom(
+  { plugin: 'read-aloud', key: 'isVoiceListShown' } as const,
+  false,
+)
 const locale = atom({ plugin: 'read-aloud', key: 'locale' } as const, 'en')
 
 export async function getSpeech($: EngineInterface): Promise<Speech | null> {
@@ -58,6 +62,16 @@ export async function showLanguage($: EngineInterface, id: string | null): Promi
   await update($, shownLanguage, () => id)
   await update($, areAllVoicesShown, () => false)
   await update($, confirmedVoice, () => null)
+}
+
+export async function getIsVoiceListShown($: EngineInterface): Promise<boolean> {
+  return read($, isVoiceListShown)
+}
+
+/** Shows the list of voices, or the settings' home screen. */
+export async function showVoiceList($: EngineInterface, isShown: boolean): Promise<void> {
+  await showLanguage($, null)
+  await update($, isVoiceListShown, () => isShown)
 }
 
 export async function getAreAllVoicesShown($: EngineInterface): Promise<boolean> {

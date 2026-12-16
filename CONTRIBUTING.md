@@ -5,7 +5,7 @@
 | Path | Role |
 | --- | --- |
 | `hooks/register.tsx` | wires session events to the voice |
-| `hooks/controls.tsx`, `hooks/settings.tsx`, `hooks/command.ts` | the three ways in: bar, settings pane, slash command |
+| `hooks/controls.tsx`, `hooks/settings/`, `hooks/command.ts` | the three ways in: bar, settings pane, slash command |
 | `hooks/actions.ts` | what the person can do |
 | `hooks/engine.ts`, `hooks/tracking.ts` | run the Python engine, follow its state |
 | `hooks/state.ts`, `hooks/window.ts` | session state, which session is on screen |

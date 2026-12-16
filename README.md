@@ -27,11 +27,12 @@ The same from the keyboard: `/read-aloud on|off|play|stop|auto|settings`.
 
 All but "in this session" are shared by every session:
 
-- **Voice:** the language, then the voice. Those already on the computer are used at
-  once; the others show the size of their download, and their license.
+- **Voice:** the one in use comes first. **Change voice** lists those of a language:
+  those on this computer are used at once, the others show the size of their download.
+  Each shows its license.
 - **Reading:** whether this session is read, whether every session is by default,
-  whether sending a message cuts the reading, how much is read (the whole answer or its first paragraph;
-  ▶ always reads it whole), and the volume.
+  whether sending a message cuts the reading, how much is read (all of the answer or
+  its first paragraph; ▶ always reads it whole), and the volume.
 
 Not in the settings: `pronunciation/<language>.json`, in the data folder, maps a
 written word to the way it is said. For instance `pronunciation/french.json` with

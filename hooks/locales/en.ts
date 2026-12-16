@@ -18,8 +18,18 @@ export const en = {
   chooseVoice: 'Choose a voice',
 
   settings: 'Voice settings',
-  voice: 'Voice',
   language: 'Language',
+  noVoice: 'No voice yet',
+  native: 'native voice',
+  hear: (name: string) => `Hear ${name}`,
+  hearShort: 'Listen',
+  changeVoice: 'Change voice',
+  back: 'Back',
+  onThisComputer: 'On this computer',
+  toDownload: 'To download',
+  inUse: 'in use',
+  use: 'Use',
+  download: 'Download',
   accent: (language: string) => `accent: ${language}`,
   size: (megabytes: number) => `${megabytes} MB`,
   license: (license: string | null) => {
@@ -29,7 +39,6 @@ export const en = {
 
     return license.includes('NC') ? `${license}, non-commercial` : license
   },
-  voiceInUse: (name: string) => `${name}, in use: hear it again`,
   useVoice: (name: string) => `Use ${name}`,
   downloadVoice: (name: string, megabytes: number | null, license: string) =>
     `Download ${name}${megabytes ? `, ${megabytes} MB` : ''}, ${license}`,
@@ -37,7 +46,7 @@ export const en = {
   licenseNonCommercial: 'This voice is for non-commercial use only.',
   confirmDownload: (megabytes: number | null) =>
     megabytes ? `Download (${megabytes} MB)` : 'Download',
-  showAllVoices: (count: number) => `Show more voices, with an accent (${count})`,
+  showAllVoices: (count: number) => `Show ${count} more`,
   stillInUse: (language: string, voice: string) =>
     `Answers are still read in ${language} by ${voice}, until you download a voice here.`,
   firstVoice: (megabytes: number | null) =>
@@ -53,20 +62,19 @@ export const en = {
   retry: 'Try again',
   dismiss: 'Dismiss',
 
-  reading: 'Reading',
   on: 'on',
   off: 'off',
-  sessionSetting: 'Read answers in this session',
-  autoSetting: 'On by default in every session',
+  sessionSetting: 'Read this session',
+  autoSetting: 'Read every session by default',
   autoNotice: 'Only the session on screen is read aloud.',
-  cutByPrompt: 'Stop reading when I send a message',
-  extent: 'How much to read',
-  extentFull: 'The whole answer',
-  extentOpening: 'Its first paragraph',
+  cutByPrompt: 'Stop when I send a message',
+  extent: 'Part to read',
+  extents: { full: 'All', opening: 'Start' },
+  chosen: 'chosen',
   volume: 'Volume',
   licenseNotice:
     'The voices are not part of this mod: each one is downloaded from its author and keeps its own license.',
-  modelLicense: 'Model: Pocket TTS, CC BY 4.0',
+  licenses: 'Licenses',
   addLanguage: 'Add a language',
 
   commandDescription: 'Read answers aloud: on, off, play, stop, auto or settings',

@@ -102,8 +102,8 @@ export async function setExtent($: EngineInterface, extent: Extent): Promise<voi
   await run($, ['set', 'extent', extent])
 }
 
-export async function setVolume($: EngineInterface, percent: string): Promise<void> {
-  await run($, ['set', 'volume', percent])
+export async function setVolume($: EngineInterface, percent: number): Promise<void> {
+  await run($, ['set', 'volume', String(percent)])
 
   // A reading under way takes the new volume by itself.
   if (!(await getIsReading($))) {

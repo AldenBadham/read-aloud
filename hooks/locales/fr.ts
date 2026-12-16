@@ -18,8 +18,18 @@ export const fr: Messages = {
   chooseVoice: 'Choisir une voix',
 
   settings: 'Réglages de la voix',
-  voice: 'Voix',
   language: 'Langue',
+  noVoice: 'Aucune voix',
+  native: 'voix native',
+  hear: name => `Écouter ${name}`,
+  hearShort: 'Écouter',
+  changeVoice: 'Changer de voix',
+  back: 'Retour',
+  onThisComputer: 'Sur cet ordinateur',
+  toDownload: 'À télécharger',
+  inUse: 'utilisée',
+  use: 'Utiliser',
+  download: 'Télécharger',
   accent: language => `accent : ${language}`,
   size: megabytes => `${megabytes} Mo`,
   license: license => {
@@ -29,7 +39,6 @@ export const fr: Messages = {
 
     return license.includes('NC') ? `${license}, non commercial` : license
   },
-  voiceInUse: name => `${name}, voix actuelle : réécouter`,
   useVoice: name => `Utiliser ${name}`,
   downloadVoice: (name, megabytes, license) =>
     `Télécharger ${name}${megabytes ? `, ${megabytes} Mo` : ''}, ${license}`,
@@ -37,7 +46,7 @@ export const fr: Messages = {
     "Son auteur n'indique aucune licence. Vérifie sa source avant tout usage autre que personnel.",
   licenseNonCommercial: 'Cette voix est réservée à un usage non commercial.',
   confirmDownload: megabytes => (megabytes ? `Télécharger (${megabytes} Mo)` : 'Télécharger'),
-  showAllVoices: count => `Afficher d'autres voix, avec un accent (${count})`,
+  showAllVoices: count => `Afficher les ${count} autres`,
   stillInUse: (language, voice) =>
     `Les réponses restent lues en ${language} par ${voice}, tant que tu n'as pas téléchargé de voix ici.`,
   firstVoice: megabytes =>
@@ -53,20 +62,19 @@ export const fr: Messages = {
   retry: 'Réessayer',
   dismiss: 'Fermer',
 
-  reading: 'Lecture',
   on: 'activé',
   off: 'désactivé',
-  sessionSetting: 'Lire les réponses de cette session',
-  autoSetting: 'Activée par défaut dans toutes les sessions',
+  sessionSetting: 'Lire cette session',
+  autoSetting: 'Lire toutes les sessions par défaut',
   autoNotice: "Seule la session affichée à l'écran est lue.",
-  cutByPrompt: "Arrêter la lecture quand j'envoie un message",
+  cutByPrompt: "Couper quand j'envoie un message",
   extent: 'Partie à lire',
-  extentFull: 'Toute la réponse',
-  extentOpening: 'Son premier paragraphe',
+  extents: { full: 'Tout', opening: 'Début' },
+  chosen: 'choisi',
   volume: 'Volume',
   licenseNotice:
     'Les voix ne font pas partie de ce mod : chacune est téléchargée chez son auteur et garde sa propre licence.',
-  modelLicense: 'Modèle : Pocket TTS, CC BY 4.0',
+  licenses: 'Licences',
   addLanguage: 'Ajouter une langue',
 
   commandDescription: 'Lire les réponses à voix haute : on, off, play, stop, auto ou settings',

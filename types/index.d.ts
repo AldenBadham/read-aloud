@@ -64,6 +64,8 @@ declare module 'claude-code' {
       /** The language whose voices the settings show; absent, the one in use. */
       shownLanguage: string | null
       areAllVoicesShown: boolean
+      /** The settings show the list of voices, not their home screen. */
+      isVoiceListShown: boolean
       /** The voice whose license is told before its download. */
       confirmedVoice: string | null
     }

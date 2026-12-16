@@ -236,6 +236,7 @@ test('an installed voice is used at once, and heard', async ($, on) => {
   const it = world(on, 'en-US')
   await $.session.start(START)
   const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'change-voice' })
 
   await ui.press({ key: 'voice-paul' })
   expect(it.commands).toEqual(['choose french paul', 'speak --force'])
@@ -248,6 +249,7 @@ test('a voice is downloaded only on request, with its size and license told', as
   await $.session.start(START)
   const ui = await $.ui.mount(PANE)
 
+  await ui.press({ key: 'change-voice' })
   await ui.select({ key: 'language', value: 'german' })
   expect(it.commands).toEqual([])
   expect((await ui.find({ key: 'voice-juergen' }))?.props.label).toBe(
@@ -280,10 +282,11 @@ test('the first voice speaks and is turned on once downloaded', async ($, on) =>
   it.speech.current = null
   it.speech.languages[1]!.voices[0]!.license = 'CC0'
   await $.session.start(START)
-  const pane = await $.ui.mount(PANE)
   const bar = await $.ui.mount(BAND)
+  await bar.press({ key: 'settings' })
+  const pane = await $.ui.mount(PANE)
 
-  // The app's language comes first.
+  // The list opens by itself, on the app's language.
   expect((await pane.find({ key: 'language' }))?.props.value).toBe('german')
   await pane.press({ key: 'voice-juergen' })
   it.speech.install = { ...it.speech.install!, megabytes: 90 }
@@ -310,6 +313,7 @@ test('a language resumes with its last voice', async ($, on) => {
   await $.session.start(START)
   const ui = await $.ui.mount(PANE)
 
+  await ui.press({ key: 'change-voice' })
   await ui.select({ key: 'language', value: 'french' })
   expect(it.commands[0]).toBe('choose french paul')
   await ui.unmount()
@@ -330,15 +334,41 @@ test('a failing engine says why, and can be tried again', async ($, on) => {
   await ui.unmount()
 })
 
-test('voices with an accent are shown on request', async ($, on) => {
-  world(on, 'en-US')
+test('a long list of voices is shown on request', async ($, on) => {
+  const it = world(on, 'en-US')
+  it.speech.languages[0]!.voices.push(
+    ...['anna', 'charles', 'eve', 'mary'].map(id => voice(id, 'English')),
+  )
   await $.session.start(START)
   const ui = await $.ui.mount(PANE)
 
-  expect(await ui.find({ key: 'voice-jean' })).toBeUndefined()
-  await ui.press({ key: 'all-voices' })
-  expect(await ui.find({ key: 'voice-jean' })).toBeDefined()
+  await ui.press({ key: 'change-voice' })
   expect(await ui.find({ type: 'Link', text: 'CC BY-NC 4.0, non-commercial' })).toBeDefined()
+  expect(await ui.find({ key: 'voice-mary' })).toBeUndefined()
+  await ui.press({ key: 'all-voices' })
+  expect(await ui.find({ key: 'voice-mary' })).toBeDefined()
+  await ui.press({ key: 'back' })
+  expect(await ui.find({ key: 'change-voice' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('the home screen sets how it reads', async ($, on) => {
+  const it = world(on, 'fr-FR')
+  await $.session.start(START)
+  const ui = await $.ui.mount(PANE)
+
+  await ui.press({ key: 'hear' })
+  await ui.press({ key: 'extent-opening' })
+  await ui.press({ key: 'volume-50' })
+  await ui.press({ key: 'session' })
+  expect(it.commands).toEqual([
+    'choose french estelle',
+    'speak --force',
+    'set extent opening',
+    'set volume 50',
+    'enable',
+    'speak --force',
+  ])
   await ui.unmount()
 })
 
